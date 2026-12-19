@@ -115,47 +115,56 @@ if(WIN32)
 elseif(UNIX AND NOT APPLE)
     # general linux files
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.service"
-    "[Unit]
-    Description=Macropadxc Service (User Level)
-    After=graphical-session.target
+"[Unit]
+Description=Macropadxc Service (User Level)
+After=graphical-session.target
+PartOf=graphical-session.target
 
-    [Service]
-    Type=simple
-    ExecStart=/opt/Macropadxc/MacropadxcService --no-console
-    Restart=on-failure
+[Service]
+Type=simple
+ExecStart=/opt/Macropadxc/MacropadxcService --no-console
+WorkingDirectory=/opt/Macropadxc
+Restart=on-failure
+RestartSec=2
 
-    [Install]
-    WantedBy=default.target
-    ")
+[Install]
+WantedBy=graphical-session.target
+")
 
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.service" DESTINATION /usr/lib/systemd/user)
 
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.desktop"
-    "[Desktop Entry]
-    Version=1.0
-    Type=Application
-    Name=Macropadxc
-    Comment=Macropadxc Configuration Client
-    Exec=/opt/Macropadxc/MacropadxcClient
-    Icon=wimacropad
-    Terminal=false
-    Categories=Utility;HardwareSettings;
-    ")
-    
+"[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Macropadxc
+Comment=Macropadxc Configuration Client
+Exec=/opt/Macropadxc/MacropadxcClient
+Path=/opt/Macropadxc
+Icon=wimacropad
+Terminal=false
+Categories=Utility;HardwareSettings;
+")
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.desktop" DESTINATION /usr/share/applications)
-    
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/postinst" 
-    "#!/bin/sh
-    chmod 777 /opt/Macropadxc
 
-    systemctl --global daemon-reload
-    systemctl --global enable macropadxc.service
-    ")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/postinst"
+"#!/bin/sh
+chmod 777 /opt/Macropadxc
+if [ -f /opt/Macropadxc/config.json ]; then
+    chmod 666 /opt/Macropadxc/config.json
+fi
 
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/prerm" 
-    "#!/bin/sh
-    systemctl --global disable macropadxc.service
-    ")
+systemctl --global daemon-reload
+systemctl --global disable macropadxc.service >/dev/null 2>&1 || true
+systemctl --global enable macropadxc.service
+")
+
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/prerm"
+"#!/bin/sh
+if [ \"$1\" = \"remove\" ] || [ \"$1\" = \"0\" ]; then
+    systemctl --global disable macropadxc.service >/dev/null 2>&1 || true
+fi
+")
 
     set(CPACK_GENERATOR "DEB;RPM")
 
