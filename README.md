@@ -101,6 +101,7 @@ The software features **Hot-Reloading**. The moment you change an action type or
 **1. Install Build Dependencies:**
 - CMake, C++ Compiler, Python 3
 - `sudo apt install libwayland-dev libxkbcommon-dev xorg-dev`
+- `sudo dnf install wayland-devel libxkbcommon-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel mesa-libGL-devel libglvnd-devel`
 *(More details: [GLFW Compile Guide](https://www.glfw.org/docs/latest/compile_guide.html#compile_deps_wayland))*
 
 **2. Compile Project:**

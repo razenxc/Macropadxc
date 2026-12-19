@@ -16,9 +16,8 @@ add_executable(MacropadxcService ${THE_SOURCES})
 
 if(WIN32 OR MINGW OR MSYS OR CYGWIN)
     target_link_libraries(MacropadxcService PRIVATE setupapi)
+    target_link_options(MacropadxcService PRIVATE "-static")
 endif()
-
-target_link_options(MacropadxcService PRIVATE "-static")
 
 target_include_directories(MacropadxcService PRIVATE .)
 target_link_libraries(MacropadxcService PRIVATE serial_lib)
