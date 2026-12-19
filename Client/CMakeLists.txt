@@ -114,14 +114,32 @@ if(WIN32)
     ")
 elseif(UNIX AND NOT APPLE)
     # general linux files
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.service"
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/macropadxc-ydotoold.service"
 "[Unit]
-Description=Macropadxc Service (User Level)
+Description=Macropadxc ydotool daemon (User Level)
 After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
 Type=simple
+ExecStart=/usr/bin/ydotoold --socket-path=%t/macropadxc-ydotool.sock --socket-perm=0600
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
+")
+
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.service"
+"[Unit]
+Description=Macropadxc Service (User Level)
+After=graphical-session.target macropadxc-ydotoold.service
+PartOf=graphical-session.target
+Wants=macropadxc-ydotoold.service
+
+[Service]
+Type=simple
+Environment=YDOTOOL_SOCKET=%t/macropadxc-ydotool.sock
 ExecStart=/opt/Macropadxc/MacropadxcService --no-console
 WorkingDirectory=/opt/Macropadxc
 Restart=on-failure
@@ -131,7 +149,13 @@ RestartSec=2
 WantedBy=graphical-session.target
 ")
 
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/macropadxc-ydotoold.service" DESTINATION /usr/lib/systemd/user)
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.service" DESTINATION /usr/lib/systemd/user)
+
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/80-macropadxc-uinput.rules"
+"KERNEL==\"uinput\", SUBSYSTEM==\"misc\", GROUP=\"input\", MODE=\"0660\", OPTIONS+=\"static_node=uinput\"
+")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/80-macropadxc-uinput.rules" DESTINATION /usr/lib/udev/rules.d)
 
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.desktop"
 "[Desktop Entry]
@@ -155,14 +179,17 @@ if [ -f /opt/Macropadxc/config.json ]; then
 fi
 
 systemctl --global daemon-reload
-systemctl --global disable macropadxc.service >/dev/null 2>&1 || true
-systemctl --global enable macropadxc.service
+systemctl --global disable macropadxc.service macropadxc-ydotoold.service >/dev/null 2>&1 || true
+systemctl --global enable macropadxc-ydotoold.service macropadxc.service
+udevadm control --reload-rules || true
+udevadm trigger --subsystem-match=misc --sysname-match=uinput || true
 ")
 
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/prerm"
 "#!/bin/sh
 if [ \"$1\" = \"remove\" ] || [ \"$1\" = \"0\" ]; then
     systemctl --global disable macropadxc.service >/dev/null 2>&1 || true
+    systemctl --global disable macropadxc-ydotoold.service >/dev/null 2>&1 || true
 fi
 ")
 
@@ -171,7 +198,7 @@ fi
     # Debian properties
     set(CPACK_DEBIAN_PACKAGE_NAME "macropadxc")
     set(CPACK_DEBIAN_PACKAGE_MAINTAINER "razenxc")
-    set(CPACK_DEBIAN_PACKAGE_DEPENDS "playerctl, pulseaudio-utils, xdg-utils, ydotool")
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "playerctl, pulseaudio-utils, xdg-utils, ydotool (>= 1.0)")
     set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_BINARY_DIR}/postinst;${CMAKE_CURRENT_BINARY_DIR}/prerm")
 
     # Fedora properties
@@ -181,12 +208,14 @@ fi
     set(CPACK_RPM_PACKAGE_LICENSE "GPL-3.0-or-later")
     set(CPACK_RPM_PACKAGE_VENDOR "razenxc")
     set(CPACK_RPM_PACKAGE_SUMMARY "Macropadxc driver")
-    set(CPACK_RPM_PACKAGE_REQUIRES "playerctl, pulseaudio-utils, xdg-utils, ydotool")
+    set(CPACK_RPM_PACKAGE_REQUIRES "playerctl, pulseaudio-utils, xdg-utils, ydotool >= 1.0")
     set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${CMAKE_CURRENT_BINARY_DIR}/postinst")
     set(CPACK_RPM_PRE_UNINSTALL_SCRIPT_FILE "${CMAKE_CURRENT_BINARY_DIR}/prerm")
     set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
         /usr/lib/systemd
         /usr/lib/systemd/user
+        /usr/lib/udev
+        /usr/lib/udev/rules.d
         /usr/share/applications
     )
 endif()
