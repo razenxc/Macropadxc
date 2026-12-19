@@ -1,4 +1,4 @@
-set(MACROPADXC_CURRENT_VERSION 1.1.0)
+set(MACROPADXC_CURRENT_VERSION 1.1.1)
 
 # ======
 # CMake
@@ -113,12 +113,7 @@ if(WIN32)
         nsExec::ExecToLog 'taskkill /F /IM MacropadxcService.exe'
     ")
 elseif(UNIX AND NOT APPLE)
-    set(CPACK_GENERATOR "DEB")
-
-    set(CPACK_DEBIAN_PACKAGE_NAME "macropadxc")
-    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "razenxc")
-    set(CPACK_DEBIAN_PACKAGE_DEPENDS "playerctl, pulseaudio-utils, xdg-utils, ydotool")
-    
+    # general linux files
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/macropadxc.service"
     "[Unit]
     Description=Macropadxc Service (User Level)
@@ -162,7 +157,29 @@ elseif(UNIX AND NOT APPLE)
     systemctl --global disable macropadxc.service
     ")
 
-    set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_BINARY_DIR}/postinst")
+    set(CPACK_GENERATOR "DEB;RPM")
+
+    # Debian properties
+    set(CPACK_DEBIAN_PACKAGE_NAME "macropadxc")
+    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "razenxc")
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "playerctl, pulseaudio-utils, xdg-utils, ydotool")
+    set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_BINARY_DIR}/postinst;${CMAKE_CURRENT_BINARY_DIR}/prerm")
+
+    # Fedora properties
+    set(CPACK_RPM_PACKAGE_NAME "macropadxc")
+    set(CPACK_RPM_PACKAGE_VERSION ${MACROPADXC_CURRENT_VERSION})
+    set(CPACK_RPM_PACKAGE_RELEASE "1")
+    set(CPACK_RPM_PACKAGE_LICENSE "GPL-3.0-or-later")
+    set(CPACK_RPM_PACKAGE_VENDOR "razenxc")
+    set(CPACK_RPM_PACKAGE_SUMMARY "Macropadxc driver")
+    set(CPACK_RPM_PACKAGE_REQUIRES "playerctl, pulseaudio-utils, xdg-utils, ydotool")
+    set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${CMAKE_CURRENT_BINARY_DIR}/postinst")
+    set(CPACK_RPM_PRE_UNINSTALL_SCRIPT_FILE "${CMAKE_CURRENT_BINARY_DIR}/prerm")
+    set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
+        /usr/lib/systemd
+        /usr/lib/systemd/user
+        /usr/share/applications
+    )
 endif()
 
 include(CPack)

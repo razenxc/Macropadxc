@@ -1,8 +1,13 @@
 # 🕹️ [Macropadxc](https://github.com/razenxc/Macropadxc)
 
+> [!WARNING]
+> **Use at your own risk.** This project is provided **as-is**, and I can't guarantee that it will build or work as expected on your setup.
+>
+> **Known issues:** Key combinations (shortcuts) didn't work in games the last time I tested them on Windows. They are confirmed to work in regular desktop applications like Krita.
+
 ## Prototypes
 
-| V1 | V2 | V3| V4 |
+| V1 | V2 | V3 | V4 |
 | :---: | :---: | :---: | :---: |
 | <img width="200" alt="prototype 1" src="https://github.com/user-attachments/assets/6370f186-952d-4878-9d39-d4392d2f271d" /> | <img width="200" alt="prototype 2" src="https://github.com/user-attachments/assets/c967e57e-3924-4c00-a468-a79b0e5f346b" /> | <img width="200" alt="prototype 3" src="https://github.com/user-attachments/assets/decfb6ee-367b-40cd-8e0e-fe2dca8d4984" /> | <img width="200" alt="final prototype" src="https://github.com/user-attachments/assets/0fae24c2-e178-492b-94c9-b7aeecad5dcd" /> |
 
@@ -18,7 +23,7 @@
 ### 1. Getting Started
 
 1. **Connect the Macropad:** Plug your Raspberry Pi Pico Macropad into an available USB port.
-2. **Ensure the Service is Running:** The `MacropadxcService` background process must be active to intercept keystrokes. If you installed the app via the `.deb` or `.exe` installer, this service is configured to start automatically on login.
+2. **Ensure the Service is Running:** The `MacropadxcService` background process must be active to intercept keystrokes. If you installed the app via the `.deb`, `.rpm` or `.exe` installer, this service is configured to start automatically on login.
 3. **Open the Client:** Launch the `Macropadxc` graphical client from your application menu or desktop shortcut to configure your keys.
 
 ### 2. Configuring Buttons
@@ -43,7 +48,7 @@ You can assign the following types of commands to any key using the configuratio
 * **None:** Disables the key completely.
 
 #### ⌨️ Press Keys (Combo)
-Simulates a complex keyboard shortcut at the OS level. Combine keys using the `+` symbol. This is fully cross-platform and works in games, OBS, and IDEs.
+Simulates a complex keyboard shortcut at the OS level. Combine keys using the `+` symbol. This is fully cross-platform and works in ~~games~~, OBS, and IDEs.
 * *Payload Example:* `CTRL+SHIFT+ESC` or `WIN+D`
 
 **Supported Keys (Case-insensitive):**
@@ -76,11 +81,13 @@ The software features **Hot-Reloading**. The moment you change an action type or
 
 ## 🐧 Linux
 
-**Tested on:** Debian 13 (Trixie) + KDE Plasma + Wayland
+**Tested on:** 
+- Debian 13 (Trixie) + KDE Plasma + Wayland (untested since v1.1.1)
+- Fedora 45 + KDE Plasma + Wayland
 
 ### 📦 Runtime Requirements
 > [!NOTE]  
-> If you install via the `.deb` package, these dependencies will be installed automatically. Otherwise, you must install them manually.
+> If you install via the `.deb` or `.rpm` package, these dependencies will be installed automatically. Otherwise, you must install them manually.
 
 - `playerctl` (for media keys)
 - `pulseaudio-utils` (for volume control)
@@ -100,21 +107,39 @@ The software features **Hot-Reloading**. The moment you change an action type or
 ### 🛠️ Build from Source
 **1. Install Build Dependencies:**
 - CMake, C++ Compiler, Python 3
-- `sudo apt install libwayland-dev libxkbcommon-dev xorg-dev`
-- `sudo dnf install wayland-devel libxkbcommon-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel mesa-libGL-devel libglvnd-devel`
+- Debian 13: `sudo apt install libwayland-dev libxkbcommon-dev xorg-dev`
+- Fedora 45: `sudo dnf install wayland-devel libxkbcommon-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel mesa-libGL-devel libglvnd-devel`
 *(More details: [GLFW Compile Guide](https://www.glfw.org/docs/latest/compile_guide.html#compile_deps_wayland))*
 
 **2. Compile Project:**
 ```bash
 python3 build.py
-````
+```
 
-**3. Build `.deb` Installer (Requires [dpkg](https://wiki.debian.org/dpkg)):**
+**3. Building an installer**
+
+**3.1. Build `.deb` Installer (Requires [dpkg](https://wiki.debian.org/dpkg)):**
 
 ```bash
 cd build
 cpack -G DEB
 ```
+
+**3.2. Build `.rpm` Installer (Requires rpm-build):**
+
+```bash
+cd build
+cpack -G RPM
+```
+
+**3.3. Build both `.deb` and `.rpm`:**
+
+```bash
+cd build && cpack
+```
+
+> [!WARNING]
+> Building .deb on Fedora works, but binaries will be linked against Fedora's glibc. For releases, build in a container, a VM or CI/CD.
 
 -----
 
@@ -148,16 +173,16 @@ cpack -G NSIS
 ## ⚙️ Configuration example
 
 ```json
-[
+{
   "F1": {
     "type": "CMD_MEDIA_NEXT",
-    "payload": "",
+    "payload": ""
   },
   "F2": {
     "type": "CMD_OPEN_URL",
-    "payload": "https://github.com/razenxc",
+    "payload": "https://github.com/razenxc"
   }
-]
+}
 ```
 
 ## 📚 Third-Party
@@ -174,7 +199,7 @@ cpack -G NSIS
 
 -----
 
-# [🎛️ FIRMWARE](https://www.google.com/search?q=Firmware)
+# [🎛️ FIRMWARE](Firmware)
 
 ## 🧰 Dependencies
 
